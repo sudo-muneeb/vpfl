@@ -63,6 +63,7 @@ class _VpflAppState extends ConsumerState<VpflApp> {
     // close. Dispose the library views' streams after their widgets leave.
     ref.invalidate(recentPlaybackProvider);
     ref.invalidate(libraryMediaProvider);
+    ref.invalidate(homeLibraryMediaProvider);
     ref.invalidate(savedFoldersProvider);
     ref.invalidate(folderMediaProvider);
     final shutdown = _shutdown ??= ApplicationShutdown(

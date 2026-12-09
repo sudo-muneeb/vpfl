@@ -55,6 +55,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   late SavedFolder? _selectedFolder = widget.initialSelectedFolder;
   final Set<int> _scanningFolderIds = {};
   final Set<int> _scannedFolderIds = {};
+  bool _folderRefreshScheduled = false;
   MediaMetadataService? _metadataService;
   String? _detailsPath;
   final LinuxFileManagerService _fileManagerService =
@@ -72,15 +73,22 @@ class _AppShellState extends ConsumerState<AppShell> {
       savedFoldersProvider,
     );
     folders.whenData((List<SavedFolder> values) {
-      for (final SavedFolder folder in values) {
-        _scanFolder(folder);
-      }
       if (_selectedFolder != null) {
         _selectedFolder = values
             .where((SavedFolder value) => value.id == _selectedFolder!.id)
             .firstOrNull;
       }
     });
+    final showCachedHome =
+        _destination == AppDestination.home &&
+        (folders.value?.isNotEmpty ?? false);
+    final homeReady =
+        !showCachedHome ||
+        (!ref.watch(homeLibraryMediaProvider).isLoading &&
+            !ref.watch(recentPlaybackProvider).isLoading);
+    if (homeReady) {
+      _scheduleFolderRefresh(folders.value ?? const []);
+    }
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -243,6 +251,26 @@ class _AppShellState extends ConsumerState<AppShell> {
         ).showSnackBar(SnackBar(content: Text('Could not add folder: $error')));
       }
     }
+  }
+
+  void _scheduleFolderRefresh(List<SavedFolder> folders) {
+    if (_folderRefreshScheduled ||
+        !folders.any(
+          (folder) =>
+              !_scannedFolderIds.contains(folder.id) &&
+              !_scanningFolderIds.contains(folder.id),
+        )) {
+      return;
+    }
+    _folderRefreshScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _folderRefreshScheduled = false;
+      if (!mounted) return;
+      for (final folder
+          in ref.read(savedFoldersProvider).value ?? const <SavedFolder>[]) {
+        _scanFolder(folder);
+      }
+    });
   }
 
   Future<void> _scanFolder(SavedFolder folder, {bool force = false}) async {

@@ -38,6 +38,40 @@ void main() {
     },
   );
 
+  test('Home limits the ordered result after filtering older rows', () async {
+    final folder = await repository.addFolder(root.path);
+    final now = DateTime(2025, 1, 1);
+    final names = [
+      '00-source.ts',
+      '01-types.d.MTS',
+      '02-not-a-video.txt',
+      '.mp4',
+      '.hidden.Mp4',
+      for (var i = 0; i < 18; i++) 'clip-${i.toString().padLeft(2, '0')}.MKV',
+      'recording.mts',
+    ];
+    await repository.upsertMedia([
+      for (final name in names.reversed)
+        LibraryMediaItemsCompanion.insert(
+          uri: Uri.file('${root.path}/$name').toString(),
+          folderId: folder.id,
+          path: '${root.path}/$name',
+          displayName: name,
+          sizeBytes: 10,
+          modifiedAt: now,
+          indexedAt: now,
+        ),
+    ]);
+
+    final all = await repository.watchAllMedia().first;
+    final visible = await repository.watchHomeMedia().first;
+
+    expect(all, hasLength(20));
+    expect(visible, all.take(10).toList());
+    expect(visible.first.displayName, '.hidden.Mp4');
+    expect(await repository.watchHomeMedia(limit: 30).first, all);
+  });
+
   test(
     'different paths add separate folders and aliases reuse the same one',
     () async {

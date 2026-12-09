@@ -48,6 +48,11 @@ final libraryMediaProvider = StreamProvider.autoDispose<List<LibraryMediaItem>>(
   (Ref ref) => ref.watch(libraryRepositoryProvider).watchAllMedia(),
 );
 
+final homeLibraryMediaProvider =
+    StreamProvider.autoDispose<List<LibraryMediaItem>>(
+      (Ref ref) => ref.watch(libraryRepositoryProvider).watchHomeMedia(),
+    );
+
 final folderMediaProvider = StreamProvider.autoDispose
     .family<List<LibraryMediaItem>, int>(
       (Ref ref, int folderId) =>

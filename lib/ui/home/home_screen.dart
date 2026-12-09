@@ -23,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recent = ref.watch(recentPlaybackProvider);
-    final library = ref.watch(libraryMediaProvider);
+    final library = ref.watch(homeLibraryMediaProvider);
     return LayoutBuilder(
       builder: (context, constraints) {
         final horizontalPadding = constraints.maxWidth < 700 ? 24.0 : 36.0;

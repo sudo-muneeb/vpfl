@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:vpfl/data/model/app_database.dart';
 import 'package:vpfl/data/persistence_providers.dart';
 import 'package:vpfl/data/playback_service_provider.dart';
 import 'package:vpfl/data/services/playback_service.dart';
+import 'package:vpfl/data/services/library_scanner.dart';
 import 'package:vpfl/data/repositories/playback_history_repository.dart';
 import 'package:vpfl/ui/app.dart';
 import 'package:vpfl/ui/core/themes/vpfl_theme.dart';
@@ -18,6 +21,51 @@ import 'package:vpfl/ui/shell/app_destination.dart';
 import 'package:vpfl/ui/shell/app_shell.dart';
 
 void main() {
+  testWidgets('saved folders refresh only after cached Home is shown', (
+    tester,
+  ) async {
+    final media = StreamController<List<LibraryMediaItem>>();
+    addTearDown(media.close);
+    final scanner = _RecordingScanner();
+    final folder = SavedFolder(
+      id: 1,
+      path: '/videos',
+      displayName: 'Videos',
+      addedAt: DateTime(2026),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          savedFoldersProvider.overrideWith((ref) => Stream.value([folder])),
+          recentPlaybackProvider.overrideWith((ref) => Stream.value([])),
+          homeLibraryMediaProvider.overrideWith((ref) => media.stream),
+          libraryScannerProvider.overrideWithValue(scanner),
+        ],
+        child: MaterialApp(
+          theme: VpflTheme.light,
+          home: AppShell(
+            themeMode: ThemeMode.light,
+            onThemeModeChanged: (_) {},
+            historyEnabled: true,
+            resumeEnabled: true,
+            onHistoryEnabledChanged: (_) {},
+            onResumeEnabledChanged: (_) {},
+            onOpenMedia: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(scanner.scans, isEmpty);
+
+    media.add([]);
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(scanner.scans, [folder.id]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('library destination can be restored after player navigation', (
     tester,
   ) async {
@@ -438,6 +486,19 @@ Widget _testApp({List<SavedFolder> folders = const []}) => ProviderScope(
 class _IdlePlayback implements PlaybackService {
   @override
   String? get loadedMediaUri => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _RecordingScanner implements LibraryScanner {
+  final scans = <int>[];
+
+  @override
+  Future<int> scan(SavedFolder folder) async {
+    scans.add(folder.id);
+    return 0;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
