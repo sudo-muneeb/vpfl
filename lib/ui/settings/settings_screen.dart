@@ -9,7 +9,6 @@ import '../../data/default_app_prompt_provider.dart';
 import '../../data/persistence_providers.dart';
 import 'default_app_controls.dart';
 
-/// Persistent preferences and application information in one desktop page.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     required this.themeMode,

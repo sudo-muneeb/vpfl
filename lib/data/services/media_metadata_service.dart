@@ -7,7 +7,6 @@ import 'package:path/path.dart' as path;
 import '../model/real_media_tracks.dart';
 import 'media_source_identity.dart';
 
-/// The fields shown for one explicit Details request. Nothing is cached.
 class MediaMetadata {
   const MediaMetadata({
     required this.fileName,
@@ -59,7 +58,6 @@ class MediaBackendSnapshot {
   final String? container;
 }
 
-/// A cancellation signal owned by a single Details interaction.
 class MetadataCancellation {
   final Completer<void> _canceled = Completer<void>();
 
@@ -89,7 +87,6 @@ abstract class MetadataInspectionSession {
   Future<void> dispose();
 }
 
-/// Reads metadata only after a user requests Details.
 class MediaMetadataService {
   MediaMetadataService({
     this.activeUri,

@@ -13,7 +13,6 @@ class ThumbnailService {
   ThumbnailService({String? cacheHome})
     : _cacheHome = cacheHome ?? _defaultCacheHome();
 
-  /// Freedesktop size directories, largest useful first for card artwork.
   static const List<String> _freedesktopSizes = ['large', 'x-large', 'normal'];
   static const List<int> _pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
@@ -21,12 +20,10 @@ class ThumbnailService {
   final StreamController<String> _saved = StreamController<String>.broadcast();
   Future<void>? _closeFuture;
 
-  /// Emits the normalized path of a media file each time VPFL stores a frame.
   Stream<String> get savedFrames => _saved.stream;
 
   Future<void> close() => _closeFuture ??= _saved.close();
 
-  /// Returns the thumbnail file for [path], or null when none is valid.
   Future<File?> resolve(String path) async {
     final _Identity? identity = await _identityOf(path);
     if (identity == null) return null;
@@ -58,7 +55,6 @@ class ThumbnailService {
     _saved.add(identity.key);
   }
 
-  /// The key used by [savedFrames] and by callers that watch a path.
   static String keyFor(String path) => p.normalize(p.absolute(path));
 
   File _ownFrameFile(_Identity identity) => File(
@@ -106,7 +102,6 @@ class ThumbnailService {
     return storedUri == null || storedUri == identity.uri;
   }
 
-  /// Reads the `tEXt` chunks that precede the image data.
   static Map<String, String> _readPngText(Uint8List bytes) {
     final Map<String, String> text = {};
     if (bytes.length < 8) return text;

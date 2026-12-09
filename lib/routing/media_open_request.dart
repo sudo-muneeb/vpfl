@@ -1,11 +1,8 @@
 import 'dart:io';
 
-/// The local media source requested when launching VPFL.
 class MediaOpenRequest {
   const MediaOpenRequest({required this.uri});
 
-  /// Creates a media request from the supported command-line arguments.
-  ///
   /// VPFL accepts no arguments or one local file path. Relative paths are
   /// resolved against the current working directory. A quoted home-relative
   /// path is expanded as a convenience for shells that preserve the tilde.
@@ -42,6 +39,5 @@ class MediaOpenRequest {
     return MediaOpenRequest(uri: Uri.file(absolutePath).toString());
   }
 
-  /// A canonical file URI suitable for `media_kit`'s `Media` source.
   final String uri;
 }

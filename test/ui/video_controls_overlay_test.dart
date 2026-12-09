@@ -449,7 +449,6 @@ void main() {
           expect(opacity, inExclusiveRange(0, 1));
         }
 
-        // Hiding mirrors showing.
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(milliseconds: 60));
         if (disableAnimations) {
@@ -482,7 +481,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Option'), findsOneWidget);
 
-    // For example a media error replaces the video and its controls.
     await tester.pumpWidget(
       MaterialApp(theme: VpflTheme.light, home: const Scaffold()),
     );

@@ -4,7 +4,6 @@ import 'package:path/path.dart' as path;
 import '../../data/model/app_database.dart';
 import 'media_card.dart';
 
-/// Lazy video grid shared by the library and saved-folder screens.
 class MediaGrid extends StatelessWidget {
   const MediaGrid({
     required this.items,

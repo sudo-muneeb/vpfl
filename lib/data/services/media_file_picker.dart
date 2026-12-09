@@ -6,7 +6,6 @@ const List<String> videoExtensions = MediaFormatPolicy.supportedForExplicitOpen;
 const List<String> subtitleExtensions =
     MediaFormatPolicy.supportedSubtitleExtensions;
 
-/// Opens the native file picker and returns the selected video as a file URI.
 Future<String?> pickVideoUri() async {
   final XFile? file = await openFile(
     acceptedTypeGroups: const [
@@ -17,10 +16,8 @@ Future<String?> pickVideoUri() async {
   return file == null ? null : Uri.file(file.path).toString();
 }
 
-/// Opens the desktop folder chooser for a library root.
 Future<String?> pickLibraryFolder() => getDirectoryPath();
 
-/// Opens the native picker for an external subtitle track.
 Future<String?> pickSubtitlePath() async {
   final XFile? file = await openFile(
     acceptedTypeGroups: const [

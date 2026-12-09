@@ -19,7 +19,6 @@ import '../library/video_details_panel.dart';
 import '../settings/settings_screen.dart';
 import 'app_destination.dart';
 
-/// Main desktop layout with persistent navigation and feature content.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({
     required this.themeMode,

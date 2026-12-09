@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// The shared keyboard contract for windowed and fullscreen playback.
 Map<ShortcutActivator, VoidCallback> playerShortcutBindings({
   required VoidCallback onPlayPause,
   required VoidCallback onSeekBackward,
@@ -31,8 +30,6 @@ Map<ShortcutActivator, VoidCallback> playerShortcutBindings({
   ): onOpenFile,
 };
 
-/// Runs the first binding that accepts [event].
-///
 /// Repeats of bindings that do not include repeats are consumed without running
 /// them. Letting them bubble could activate a focused control through the
 /// application's default Space binding. [beforeAction] runs only when an action
@@ -89,7 +86,6 @@ bool isPlayerControlTransientRoute(
 class PlayerShortcutRegistry {
   final List<(Object, Map<ShortcutActivator, VoidCallback>)> _entries = [];
 
-  /// Bindings of the most recently attached player surface, if any.
   Map<ShortcutActivator, VoidCallback>? get bindings =>
       _entries.isEmpty ? null : _entries.last.$2;
 
@@ -112,7 +108,6 @@ class _RegistryScope extends InheritedWidget {
       registry != oldWidget.registry;
 }
 
-/// Dispatches player shortcuts without consuming text input or leaking repeats.
 class PlayerShortcuts extends StatefulWidget {
   const PlayerShortcuts({
     required this.bindings,

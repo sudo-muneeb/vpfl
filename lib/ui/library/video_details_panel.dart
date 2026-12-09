@@ -13,7 +13,6 @@ typedef MetadataLoader = Future<MediaMetadata> Function(
   MetadataCancellation? cancellation,
 });
 
-/// Displays the result of one on-demand metadata inspection.
 class VideoDetailsPanel extends StatefulWidget {
   const VideoDetailsPanel({
     required this.filePath,

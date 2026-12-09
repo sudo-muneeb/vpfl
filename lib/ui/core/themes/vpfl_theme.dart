@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'vpfl_theme_extension.dart';
 import 'vpfl_typography.dart';
 
-/// Shared Obsidian, Porcelain, and brand colors.
 abstract final class VpflColors {
   static const brandRed = Color(0xFFF2384D);
   static const actionRed = Color(0xFFCF2440);
@@ -29,7 +28,6 @@ abstract final class VpflColors {
   static const popupBlack = Color(0xFF080A0D);
 }
 
-/// Builds the default light and dark VPFL themes.
 abstract final class VpflTheme {
   static const _lightTokens = VpflThemeExtension(
     topBarBackground: VpflColors.lightSurface,
@@ -73,10 +71,8 @@ abstract final class VpflTheme {
     playerMenuBackground: VpflColors.popupBlack,
   );
 
-  /// The default light appearance.
   static ThemeData get light => _create(Brightness.light, _lightTokens);
 
-  /// The default dark appearance.
   static ThemeData get dark => _create(Brightness.dark, _darkTokens);
 
   static ThemeData _create(Brightness brightness, VpflThemeExtension tokens) {

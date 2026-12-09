@@ -5,7 +5,6 @@ import '../themes/vpfl_theme.dart';
 import '../themes/vpfl_theme_extension.dart';
 import 'window_controls.dart';
 
-/// Shared app bar for the library shell and playback screen.
 class AppTopBar extends StatelessWidget {
   const AppTopBar({
     required this.title,

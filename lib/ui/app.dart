@@ -18,7 +18,6 @@ import 'player/player_shortcuts.dart';
 import 'shell/app_destination.dart';
 import 'shell/app_shell.dart';
 
-/// Root application widget for VPFL.
 class VpflApp extends ConsumerStatefulWidget {
   const VpflApp({
     required this.initialMediaUri,

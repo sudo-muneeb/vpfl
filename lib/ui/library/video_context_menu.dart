@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/themes/vpfl_popup_style.dart';
 
-/// The three actions available on every local video card.
 class VideoContextMenu extends StatefulWidget {
   const VideoContextMenu({
     required this.onOpen,

@@ -6,7 +6,6 @@ import '../../data/persistence_providers.dart';
 import '../../data/model/app_database.dart';
 import '../library/media_card.dart';
 
-/// Home surface for recent media and the indexed video library.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
     required this.onOpenMedia,
