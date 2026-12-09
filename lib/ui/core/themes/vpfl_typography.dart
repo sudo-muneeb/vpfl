@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// The type scale shared by VPFL's desktop surfaces.
 abstract final class VpflTypography {
   static const String family = 'NotoSansDisplay';
 

@@ -6,7 +6,6 @@ import 'services/playback_service.dart';
 import 'services/media_source_identity.dart';
 import 'persistence_providers.dart';
 
-/// Provides the app's single playback service instance.
 final Provider<PlaybackService> playbackServiceProvider =
     Provider<PlaybackService>((Ref ref) {
       final settings = ref.watch(settingsRepositoryProvider);

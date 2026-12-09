@@ -65,7 +65,6 @@ abstract final class MediaFormatPolicy {
     return _declarationSuffixes.any(name.endsWith);
   }
 
-  /// File type is checked by the scanner before calling this path policy.
   static String automaticScanReason(String filePath) {
     if (isDeclarationFile(filePath)) return 'source-declaration';
     final extension = extensionOf(filePath);

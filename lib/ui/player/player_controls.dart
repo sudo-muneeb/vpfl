@@ -720,7 +720,6 @@ class _RepeatButton extends StatelessWidget {
   );
 }
 
-/// Menus and dialogs follow the system reduced-motion preference.
 AnimationStyle? _menuAnimation(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null;
 

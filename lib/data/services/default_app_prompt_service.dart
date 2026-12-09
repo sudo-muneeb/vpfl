@@ -25,7 +25,6 @@ const List<String> vpflVideoMimeTypes = [
   'application/mxf',
 ];
 
-/// Owns VPFL's invitation policy; the plugin itself has no prompt policy.
 class DefaultAppPromptService extends ChangeNotifier {
   DefaultAppPromptService({
     required this.settings,

@@ -28,7 +28,6 @@ import 'player_shortcuts.dart';
 import 'video_controls_overlay.dart';
 import 'video_output_size.dart';
 
-/// Minimal playback surface used for the Linux compatibility baseline.
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({
     required this.initialMediaUri,

@@ -17,7 +17,6 @@ import 'queue_progression.dart';
 import 'subtitle_delay.dart';
 import 'subtitle_file_identity.dart';
 
-/// Owns the single foreground media player session.
 class PlaybackService {
   PlaybackService({this.resumePositionForUri})
     : _player = Player(
@@ -121,76 +120,54 @@ class PlaybackService {
   int get subtitleDelayMilliseconds => _subtitleDelayMilliseconds;
   Stream<int> get subtitleDelayStream => _subtitleDelayController.stream;
 
-  /// The video surface controller consumed by the player UI.
   VideoController get videoController => _videoController;
 
-  /// Whether the current item is playing.
   bool get isPlaying => _player.state.playing;
 
-  /// Whether the current media reached its natural end.
   bool get isCompleted => _player.state.completed;
 
-  /// The current playback position.
   Duration get position => _player.state.position;
 
-  /// The loaded media duration.
   Duration get duration => _player.state.duration;
 
-  /// Whether mpv has produced video dimensions for the current source.
   bool get hasVideoOutput =>
       (_player.state.width ?? 0) > 0 && (_player.state.height ?? 0) > 0;
 
-  /// Current playback rate.
   double get rate => _player.state.rate;
 
-  /// Current volume from 0 to 100.
   double get volume => _player.state.volume;
 
-  /// Whether queue shuffle is enabled.
   bool get shuffle => _progression.shuffle;
 
-  /// Current playlist repeat behavior.
   PlaylistMode get playlistMode => _progression.repeat;
   bool get canNext => _progression.canNext;
   bool get canPrevious => _progression.canPrevious;
 
-  /// Current queue and its selected index.
   Playlist get playlist => _directoryQueue ?? _player.state.playlist;
 
-  /// Available audio, subtitle, and video tracks for the current media.
   Tracks get tracks => _player.state.tracks;
 
   VideoParams get videoParams => _player.state.videoParams;
   AudioParams get audioParams => _player.state.audioParams;
 
-  /// Currently selected tracks.
   Track get selectedTracks => _player.state.track;
 
-  /// Emits play state changes from the playback engine.
   Stream<bool> get playingStream => _player.stream.playing;
 
-  /// Emits position changes from the playback engine.
   Stream<Duration> get positionStream => _player.stream.position;
 
-  /// Emits duration changes from the playback engine.
   Stream<Duration> get durationStream => _player.stream.duration;
 
-  /// Emits playback-rate changes.
   Stream<double> get rateStream => _player.stream.rate;
 
-  /// Emits volume changes.
   Stream<double> get volumeStream => _player.stream.volume;
 
-  /// Emits shuffle-state changes.
   Stream<bool> get shuffleStream => _shuffleController.stream;
 
-  /// Emits playlist repeat behavior changes.
   Stream<PlaylistMode> get playlistModeStream => _playlistModeController.stream;
 
-  /// Emits queue changes and the active queue index.
   Stream<Playlist> get playlistStream => _playlistController.stream;
 
-  /// Decoder/open errors reported asynchronously by media_kit.
   Stream<String> get errorStream => _errorController.stream;
 
   /// Emits when a selected source actually starts opening, including replays.
@@ -205,7 +182,6 @@ class PlaybackService {
     }
   }
 
-  /// Emits available track changes for the active media.
   Stream<Tracks> get tracksStream => _player.stream.tracks;
   Stream<VideoParams> get videoParamsStream => _player.stream.videoParams;
   Stream<AudioParams> get audioParamsStream => _player.stream.audioParams;
@@ -288,10 +264,8 @@ class PlaybackService {
     );
   }
 
-  /// Emits selected track changes.
   Stream<Track> get selectedTracksStream => _player.stream.track;
 
-  /// Opens and starts playing a media URI.
   Future<void> open(String uri) {
     _rejectUnsupportedLocalUri(uri);
     _holdProgressForNewSource();
@@ -608,7 +582,6 @@ class PlaybackService {
     return _openQueueSelection(queue, request);
   }
 
-  /// Opens a queue and starts at [startIndex].
   Future<void> openQueue(List<String> uris, {int startIndex = 0}) {
     if (uris.isEmpty) {
       throw ArgumentError.value(uris, 'uris', 'Queue cannot be empty.');
@@ -627,7 +600,6 @@ class PlaybackService {
     return _openQueueSelection(queue, request);
   }
 
-  /// Toggles playback.
   Future<void> playOrPause() async {
     LifecycleTrace.event(
       isPlaying ? 'player.pause' : 'player.play',
@@ -636,7 +608,6 @@ class PlaybackService {
     await _player.playOrPause();
   }
 
-  /// Seeks to [position].
   Future<void> seek(Duration position) => _player.seek(position);
 
   /// Seeks relative to the current position, clamped to the media duration.
@@ -660,13 +631,11 @@ class PlaybackService {
     },
   );
 
-  /// Moves to the next item when the queue contains multiple items.
   Future<void> next() async {
     if (_closed || !_progression.canNext) return;
     await _navigate(_progression.next);
   }
 
-  /// Moves to the previous item when the queue contains multiple items.
   Future<void> previous() async {
     if (_closed || !_progression.canPrevious) return;
     await _navigate(_progression.previous);
@@ -713,7 +682,6 @@ class PlaybackService {
     () => _nativePlayer.command(['cycle-values', 'volume', '0', '100']),
   );
 
-  /// Sets playback speed.
   Future<void> setRate(double value) {
     if (!value.isFinite || value <= 0) {
       throw ArgumentError.value(
@@ -732,14 +700,12 @@ class PlaybackService {
     if (_directoryQueue case final queue?) _playlistController.add(queue);
   }
 
-  /// Sets repeat behavior for the current queue.
   Future<void> setPlaylistMode(PlaylistMode mode) async {
     _progression.repeat = mode;
     _playlistModeController.add(mode);
     if (_directoryQueue case final queue?) _playlistController.add(queue);
   }
 
-  /// Captures the current frame using the playback engine.
   Future<Uint8List?> screenshot({bool includeSubtitles = true}) =>
       _player.screenshot(
         format: 'image/png',
@@ -774,7 +740,6 @@ class PlaybackService {
   /// Effective mpv subtitle selection, queried only for diagnostics.
   Future<String> effectiveSubtitleId() => _nativeSubtitleId();
 
-  /// Number of native subtitle streams in the current media.
   Future<int> nativeSubtitleTrackCount() async =>
       (await _nativeSubtitleTracks()).length;
 
@@ -849,7 +814,6 @@ class PlaybackService {
     }
   }
 
-  /// Selects a video, audio, or subtitle track.
   Future<void> setTrack(Object track) => switch (track) {
     VideoTrack value => _player.setVideoTrack(value),
     AudioTrack value => _player.setAudioTrack(value),
@@ -874,7 +838,6 @@ class PlaybackService {
     _ => Future<void>.error(ArgumentError.value(track, 'track')),
   };
 
-  /// Adds and selects a local SRT, ASS, SSA, or WebVTT subtitle track.
   Future<void> loadSubtitleFile(String filePath) => _queueSubtitleOperation(
     (generation) => _loadSubtitleFile(filePath, generation),
   );

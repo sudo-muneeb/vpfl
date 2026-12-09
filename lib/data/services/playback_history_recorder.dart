@@ -11,7 +11,6 @@ import 'media_source_identity.dart';
 /// Stores only sessions that reach the playing state and periodically saves
 /// their resume position.
 class PlaybackHistoryRecorder {
-  /// Playback position before VPFL may keep a frame as artwork.
   static const Duration thumbnailAfter = Duration(seconds: 10);
   static const Duration saveInterval = Duration(seconds: 5);
 

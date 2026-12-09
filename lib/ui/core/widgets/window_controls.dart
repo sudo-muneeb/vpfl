@@ -91,7 +91,6 @@ abstract final class WindowCommands {
   }
 }
 
-/// A draggable region inside VPFL's own title bar.
 class WindowDragHandle extends StatelessWidget {
   const WindowDragHandle({required this.child, super.key});
   final Widget child;
@@ -214,7 +213,6 @@ class _WindowButton extends StatelessWidget {
 
 enum WindowControlGlyph { minimize, maximize, restore, close }
 
-/// Window-control icon from the shared Lucide icon family.
 class WindowControlIcon extends StatelessWidget {
   const WindowControlIcon({
     required this.glyph,

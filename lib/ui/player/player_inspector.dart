@@ -9,7 +9,6 @@ import '../core/themes/vpfl_theme.dart';
 
 enum InspectorMode { media, diagnostics }
 
-/// Secondary file facts and live playback state, within the player surface.
 class PlayerInspector extends StatefulWidget {
   const PlayerInspector({
     required this.playback,

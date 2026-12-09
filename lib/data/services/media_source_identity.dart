@@ -1,6 +1,5 @@
 import 'dart:io';
 
-/// Gives local paths and file URIs the same identity throughout playback.
 String canonicalMediaUri(String source) {
   final parsed = Uri.tryParse(source);
   if (parsed != null && parsed.scheme == 'file') {

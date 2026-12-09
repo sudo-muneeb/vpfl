@@ -10,7 +10,6 @@ import '../core/themes/vpfl_theme_extension.dart';
 import 'player_inspector.dart';
 import 'player_shortcuts.dart';
 
-/// Pointer-aware playback overlay used on the video surface.
 class VideoControlsOverlay extends StatefulWidget {
   const VideoControlsOverlay({
     required this.title,
@@ -59,8 +58,6 @@ class _VideoControlsOverlayState extends State<VideoControlsOverlay> {
   static const Duration _idleHideDelay = Duration(milliseconds: 1500);
   static const Duration _nearControlsHideDelay = Duration(seconds: 3);
   static const double _controlProximityHeight = 140;
-  // One duration and curve for every overlay transition; reduced motion
-  // removes the animation but keeps the same end states.
   static const Duration _motionDuration = Duration(milliseconds: 220);
   static const Curve _motionCurve = Curves.easeInOutCubic;
   final FocusNode _shortcutFocus = FocusNode(debugLabel: 'Video shortcuts');

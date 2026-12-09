@@ -101,7 +101,6 @@ class PlaybackHistoryRepository {
   )..where((row) => row.uri.equals(uri))).go();
 }
 
-/// Key/value storage for small application preferences.
 class SettingsRepository {
   SettingsRepository(this._database);
 

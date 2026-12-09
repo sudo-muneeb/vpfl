@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'vpfl_theme.dart';
 
-/// Opaque black menu styling shared by the library and player.
 abstract final class VpflPopupStyle {
   static const _shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(12)),

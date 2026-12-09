@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:vpfl/data/model/app_database.dart';
 
-/// A disposable on-disk database for persistence and migration contracts.
 class IsolatedDatabase {
   IsolatedDatabase._(this.directory);
 

@@ -8,7 +8,6 @@ import '../../data/thumbnail_providers.dart';
 import '../core/themes/vpfl_theme_extension.dart';
 import 'video_context_menu.dart';
 
-/// Consistent video card for recent, library, and folder browsing.
 class MediaCard extends StatefulWidget {
   const MediaCard({
     required this.title,
@@ -28,7 +27,6 @@ class MediaCard extends StatefulWidget {
   final String? watchedTime;
   final VoidCallback onTap;
 
-  /// Local file whose artwork is shown; null keeps the placeholder.
   final String? filePath;
 
   @override
@@ -183,7 +181,6 @@ class _MediaCardState extends State<MediaCard> {
   }
 }
 
-/// Thumbnail artwork that fills the card, or a clapperboard when absent.
 class _Artwork extends ConsumerWidget {
   const _Artwork({required this.filePath, required this.placeholderColor});
 

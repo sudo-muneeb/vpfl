@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Semantic VPFL colors that are not represented by Material's color scheme.
 @immutable
 class VpflThemeExtension extends ThemeExtension<VpflThemeExtension> {
   const VpflThemeExtension({
@@ -24,7 +23,6 @@ class VpflThemeExtension extends ThemeExtension<VpflThemeExtension> {
     required this.playerMenuBackground,
   });
 
-  /// Background shown behind video frames.
   final Color topBarBackground;
   final Color sidebarBackground;
   final Color sidebarSelected;
