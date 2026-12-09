@@ -241,7 +241,8 @@ static void my_application_activate(GApplication* application) {
   if (executable_path != nullptr) {
     g_autofree gchar* executable_dir = g_path_get_dirname(executable_path);
     g_autofree gchar* icon_path = g_build_filename(
-        executable_dir, "data", "flutter_assets", "vpfl-logo.png", nullptr);
+        executable_dir, "data", "flutter_assets", "assets", "icons",
+        "vpfl-logo-256.png", nullptr);
     if (g_file_test(icon_path, G_FILE_TEST_IS_REGULAR)) {
       gtk_window_set_icon_from_file(window, icon_path, nullptr);
     }

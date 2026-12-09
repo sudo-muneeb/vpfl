@@ -81,7 +81,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - vpfl-logo.png
+    - assets/icons/vpfl-logo-256.png
     - assets/icons/LICENSE.tabler
     - assets/fonts/NOTO-COPYRIGHT
     - LICENSE
