@@ -6,7 +6,6 @@ import 'vpfl_typography.dart';
 abstract final class VpflColors {
   static const brandRed = Color(0xFFF2384D);
   static const actionRed = Color(0xFFCF2440);
-  static const subtleRed = Color(0xFFFCE8EC);
   static const darkBackground = Color(0xFF0B0D10);
   static const darkSidebar = Color(0xFF080A0D);
   static const darkSurface = Color(0xFF1C2027);
@@ -15,7 +14,6 @@ abstract final class VpflColors {
   static const darkBorder = Color(0xFF383E48);
   static const darkText = Color(0xFFF7F8FA);
   static const darkSecondaryText = Color(0xFFA9B0BA);
-  static const darkMutedText = Color(0xFF77818E);
   static const lightBackground = Color(0xFFF8F9FB);
   static const lightSidebar = Color(0xFFF0F2F5);
   static const lightSurface = Color(0xFFFFFFFF);
@@ -24,7 +22,6 @@ abstract final class VpflColors {
   static const lightBorder = Color(0xFFDCE1E7);
   static const lightText = Color(0xFF181B20);
   static const lightSecondaryText = Color(0xFF626C79);
-  static const lightMutedText = Color(0xFF818A96);
   static const popupBlack = Color(0xFF080A0D);
 }
 
