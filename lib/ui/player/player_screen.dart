@@ -80,7 +80,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   StreamSubscription<VideoParams>? _videoParamsSubscription;
   Timer? _errorProbe;
   String? _playingUri;
-  int? _selectedQueueIndex;
   int _errorGeneration = 0;
   int _playGeneration = 0;
   int _openGeneration = 0;
@@ -118,15 +117,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         return;
       }
       final String uri = canonicalMediaUri(queue.medias[queue.index].uri);
-      if (uri != _playingUri ||
-          (_selectedQueueIndex != null && queue.index != _selectedQueueIndex)) {
-        ++_openGeneration;
-      }
-      if (uri != _playingUri || queue.index != _selectedQueueIndex) {
-        _resetMediaError();
-        _playGeneration += 1;
-      }
-      _selectedQueueIndex = queue.index;
+      if (uri != _playingUri) ++_openGeneration;
       setState(() => _playingUri = uri);
     });
     _playingSubscription = _playback.playingStream.listen((playing) {
@@ -135,6 +126,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _errorSubscription = _playback.errorStream.listen(_handlePlayerError);
     _sourceOpenSubscription = _playback.sourceOpenStream.listen((_) {
       if (mounted) {
+        _playGeneration += 1;
         _resetMediaError();
         _videoOutputSizeResetRequired = true;
         _appliedVideoOutputSize = null;

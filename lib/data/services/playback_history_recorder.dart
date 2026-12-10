@@ -44,7 +44,6 @@ class PlaybackHistoryRecorder {
   late final StreamSubscription<Duration> _positionSubscription;
   late final StreamSubscription<Duration> _durationSubscription;
   String? _uri;
-  int? _queueIndex;
   int _sessionGeneration = 0;
   String? _recordedUri;
   String? _startingUri;
@@ -70,14 +69,11 @@ class PlaybackHistoryRecorder {
         ? null
         : canonicalMediaUri(playlist.medias[playlist.index].uri);
     final generation = _playback.sourceGeneration;
-    if (nextUri == _uri &&
-        playlist.index == _queueIndex &&
-        generation == _sessionGeneration) {
+    if (nextUri == _uri && generation == _sessionGeneration) {
       return;
     }
     _queueProgressSave();
     _uri = nextUri;
-    _queueIndex = playlist.index;
     _sessionGeneration = generation;
     _recordedUri = null;
     _recordedStartWrite = null;

@@ -66,10 +66,17 @@ class _VpflAppState extends ConsumerState<VpflApp> {
     ref.invalidate(homeLibraryMediaProvider);
     ref.invalidate(savedFoldersProvider);
     ref.invalidate(folderMediaProvider);
+    // Closing must not allocate any playback or thumbnail resources.
     final shutdown = _shutdown ??= ApplicationShutdown(
-      playback: ref.read(playbackServiceProvider),
-      history: ref.read(playbackHistoryRecorderProvider),
-      thumbnails: ref.read(thumbnailServiceProvider),
+      playback: ref.exists(playbackServiceProvider)
+          ? ref.read(playbackServiceProvider)
+          : null,
+      history: ref.exists(playbackHistoryRecorderProvider)
+          ? ref.read(playbackHistoryRecorderProvider)
+          : null,
+      thumbnails: ref.exists(thumbnailServiceProvider)
+          ? ref.read(thumbnailServiceProvider)
+          : null,
       database: ref.read(appDatabaseProvider),
     );
     await shutdown.shutdown();

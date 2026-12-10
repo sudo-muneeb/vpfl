@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/gestures.dart' show kSecondaryButton;
@@ -6,11 +8,62 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:vpfl/data/services/thumbnail_service.dart';
+import 'package:vpfl/data/thumbnail_providers.dart';
 import 'package:vpfl/ui/core/themes/vpfl_theme.dart';
 import 'package:vpfl/ui/core/themes/vpfl_theme_extension.dart';
 import 'package:vpfl/ui/library/media_card.dart';
 
 void main() {
+  testWidgets('removing the last media card releases its thumbnail watcher', (
+    tester,
+  ) async {
+    const path = '/videos/clip.mp4';
+    final service = _TrackingThumbnails();
+    addTearDown(service.close);
+    final container = ProviderContainer(
+      overrides: [thumbnailServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+
+    Future<void> show(Widget child) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: VpflTheme.light,
+            home: Scaffold(body: Center(child: child)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const card = SizedBox(
+      width: 280,
+      child: MediaCard(title: 'clip.mp4', filePath: path, onTap: _noop),
+    );
+    await show(card);
+    expect(service.frames.hasListener, isTrue);
+    expect(service.lookups, 1);
+
+    await show(const SizedBox.shrink());
+    expect(container.exists(thumbnailProvider(path)), isFalse);
+    expect(service.frames.hasListener, isFalse);
+    service.frames.add(ThumbnailService.keyFor(path));
+    await tester.pumpAndSettle();
+    expect(service.lookups, 1);
+
+    await show(card);
+    expect(service.frames.hasListener, isTrue);
+    expect(service.lookups, 2);
+    service.frames.add(ThumbnailService.keyFor(path));
+    await tester.pumpAndSettle();
+    expect(service.lookups, 3);
+
+    await show(const SizedBox.shrink());
+  });
+
   testWidgets('dismissing a context menu outside clears card focus styling', (
     tester,
   ) async {
@@ -182,3 +235,23 @@ void main() {
 }
 
 void _noop() {}
+
+class _TrackingThumbnails extends ThumbnailService {
+  final frames = StreamController<String>.broadcast();
+  int lookups = 0;
+
+  @override
+  Stream<String> get savedFrames => frames.stream;
+
+  @override
+  Future<File?> resolve(String path) async {
+    lookups++;
+    return null;
+  }
+
+  @override
+  Future<void> close() async {
+    await frames.close();
+    await super.close();
+  }
+}

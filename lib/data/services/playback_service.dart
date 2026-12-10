@@ -19,7 +19,7 @@ import 'subtitle_file_identity.dart';
 
 /// Owns the single foreground media player session.
 class PlaybackService {
-  PlaybackService({this.resumePositionForUri})
+  PlaybackService({this.resumePositionForUri, this.listDirectory})
     : _player = Player(
         configuration: const PlayerConfiguration(libass: true, title: 'VPFL'),
       ) {
@@ -53,6 +53,7 @@ class PlaybackService {
 
   final Player _player;
   final Future<Duration?> Function(String uri)? resumePositionForUri;
+  final Stream<FileSystemEntity> Function(Directory directory)? listDirectory;
   late final StreamSubscription<String> _nativeErrorSubscription;
   final StreamController<Playlist> _playlistController =
       StreamController<Playlist>.broadcast(sync: true);
@@ -68,6 +69,7 @@ class PlaybackService {
   final StreamController<int> _sourceOpenController =
       StreamController<int>.broadcast(sync: true);
   Playlist? _directoryQueue;
+  ({int generation, Future<void> done})? _directoryScan;
   final PlaybackOpenCoordinator _openCoordinator = PlaybackOpenCoordinator();
   late final VideoController _videoController = _createVideoController();
   bool _videoControllerCreated = false;
@@ -294,6 +296,7 @@ class PlaybackService {
   /// Opens and starts playing a media URI.
   Future<void> open(String uri) {
     _rejectUnsupportedLocalUri(uri);
+    _directoryScan = null;
     _holdProgressForNewSource();
     final request = ++_requestGeneration;
     _sourceReady = false;
@@ -478,10 +481,14 @@ class PlaybackService {
   Future<double> nativeTimePositionSeconds() async =>
       double.parse(await _nativePlayer.getProperty('time-pos'));
 
-  Future<void> _openQueueSelection(Playlist queue, int generation) {
+  Future<void> _openQueueSelection(
+    Playlist queue,
+    int generation, {
+    bool preparingDirectory = false,
+  }) {
     return _enqueueOpen(() async {
       if (_closed || generation != _requestGeneration) return;
-      _setQueue(queue);
+      _setQueue(queue, preparingDirectory: preparingDirectory);
       final media = queue.medias[queue.index];
       _sourceOpenController.add(generation);
       await _openPlayer(media, media.uri, generation);
@@ -489,9 +496,13 @@ class PlaybackService {
     });
   }
 
-  void _setQueue(Playlist queue) {
+  void _setQueue(Playlist queue, {bool preparingDirectory = false}) {
     _directoryQueue = queue;
-    _progression.reset(queue.medias.length, queue.index);
+    _progression.reset(
+      queue.medias.length,
+      queue.index,
+      keepShuffleForSingle: preparingDirectory,
+    );
     _playlistController.add(queue);
     _shuffleController.add(_progression.shuffle);
   }
@@ -503,6 +514,9 @@ class PlaybackService {
         _handledCompletionGeneration == generation) {
       return;
     }
+    // A short video may end while the directory queue is still being built.
+    final scan = _directoryScan;
+    if (scan != null && scan.generation == generation) await scan.done;
     // A damaged file can signal EOF after yielding a few frames. Only
     // advance when playback reached the source's advertised duration.
     await Future<void>.delayed(Duration.zero);
@@ -554,6 +568,7 @@ class PlaybackService {
     if (source == null || source.scheme != 'file') {
       return open(uri);
     }
+    _directoryScan = null;
     _holdProgressForNewSource();
     final request = ++_requestGeneration;
     _sourceReady = false;
@@ -572,40 +587,75 @@ class PlaybackService {
       );
       throw UnsupportedMediaException();
     }
+    if (_closed || request != _requestGeneration) return;
+    final item = Media(uri);
+    final opening = _openQueueSelection(
+      Playlist([item]),
+      request,
+      preparingDirectory: true,
+    );
+    final pending = opening.then(
+      (_) => _loadDirectoryQueue(selected, item, request),
+      onError: (Object _, StackTrace _) =>
+          _loadDirectoryQueue(selected, item, request),
+    );
+    _directoryScan = (generation: request, done: pending);
+    unawaited(
+      pending.whenComplete(() {
+        if (_directoryScan?.generation == request) _directoryScan = null;
+      }),
+    );
+    await opening;
+  }
+
+  Future<void> _loadDirectoryQueue(
+    String selected,
+    Media item,
+    int request,
+  ) async {
+    // Stopping a failed source preserves its navigation queue. Only another
+    // selection, leaving the player, or disposal cancels this discovery.
+    bool isCurrent() => !_closed && _directoryScan?.generation == request;
+    if (!isCurrent()) return;
     final siblings = <String>[];
     try {
-      await for (final entity in Directory(
-        path.dirname(selected),
-      ).list(followLinks: false)) {
+      final directory = Directory(path.dirname(selected));
+      final entries =
+          listDirectory?.call(directory) ?? directory.list(followLinks: false);
+      await for (final entity in entries) {
+        if (!isCurrent()) return;
         if (siblings.length >= 2000) break;
         if (entity is File &&
+            entity.path != selected &&
             MediaFormatPolicy.mayScan(entity.path) &&
             await MediaFormatPolicy.hasTransportStreamSignature(entity)) {
           siblings.add(entity.path);
         }
       }
-    } on FileSystemException {
-      if (request != _requestGeneration || _closed) return;
-      return _openQueueSelection(Playlist([Media(uri)]), request);
+    } on Object catch (error) {
+      // A file-picker grant may only cover the chosen file.
+      stderr.writeln('VPFL could not list adjacent media: $error');
+      siblings.clear();
     }
-    if (request != _requestGeneration || _closed) return;
-    if (!siblings.contains(selected)) siblings.add(selected);
-    if (siblings.length < 2) {
-      return _openQueueSelection(Playlist([Media(uri)]), request);
+    if (!isCurrent()) return;
+    if (siblings.isEmpty) {
+      if (_progression.shuffle) await setShuffle(false);
+      return;
     }
+    siblings.add(selected);
     siblings.sort(
       (a, b) => path
           .basename(a)
           .toLowerCase()
           .compareTo(path.basename(b).toLowerCase()),
     );
-    final queue = Playlist(
-      siblings.map((file) => Media(Uri.file(file).toString())).toList(),
-      index: siblings.indexOf(selected),
+    // Publish the expanded navigation queue without reopening the active media.
+    _setQueue(
+      Playlist([
+        for (final file in siblings)
+          file == selected ? item : Media(Uri.file(file).toString()),
+      ], index: siblings.indexOf(selected)),
     );
-    // Keep the directory for manual next/previous navigation. Passing the
-    // entire queue to mpv makes it auto-skip a file that fails to decode.
-    return _openQueueSelection(queue, request);
   }
 
   /// Opens a queue and starts at [startIndex].
@@ -617,6 +667,7 @@ class PlaybackService {
     for (final uri in uris) {
       _rejectUnsupportedLocalUri(uri);
     }
+    _directoryScan = null;
     final Playlist queue = Playlist(
       uris.map(Media.new).toList(growable: false),
       index: startIndex,
@@ -673,6 +724,7 @@ class PlaybackService {
   }
 
   Future<void> _navigate(int? Function() select) {
+    _directoryScan = null;
     _holdProgressForNewSource();
     final request = ++_requestGeneration;
     _sourceReady = false;
@@ -962,6 +1014,7 @@ class PlaybackService {
   /// Stops the foreground session while retaining the one player for reuse.
   Future<void> stop() async {
     if (_closed) return;
+    _directoryScan = null;
     _holdProgressForNewSource();
     ++_requestGeneration;
     _sourceReady = false;
@@ -997,6 +1050,7 @@ class PlaybackService {
   Future<void> _dispose() async {
     LifecycleTrace.event('player.dispose.begin', session: sessionId);
     _closed = true;
+    _directoryScan = null;
     _holdProgressForNewSource();
     ++_requestGeneration;
     _sourceReady = false;
