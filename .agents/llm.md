@@ -17,8 +17,6 @@ For VPFL:
 - Keep raw SQL and mpv properties behind their repository/service boundaries.
 - Make resource ownership explicit. Cancel subscriptions and guard late async
   results against source replacement/unmounting; await ordered shutdown.
-- Explain public contracts, failure behavior, and nonobvious decisions in
-  comments. Avoid comments that simply repeat the code.
 - Preserve upstream notices in vendored code. Maintain Linux playback patches
   using the [patch guide](../patches/media_kit_video/README.md).
 
