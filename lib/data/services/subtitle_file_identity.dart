@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-/// Resolves local subtitle paths for comparison with mpv's external filename.
-///
 /// mpv can report a filesystem path while a picker or caller supplies a file
 /// URI. Resolving links also makes repeat selection of the same file stable.
 Future<String?> canonicalSubtitlePath(String location) async {

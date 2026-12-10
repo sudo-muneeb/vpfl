@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Uses the same font-glyph rendering path as the surrounding Lucide icons.
 class SeekTenIcon extends StatelessWidget {
   const SeekTenIcon({required this.forward, super.key});
 

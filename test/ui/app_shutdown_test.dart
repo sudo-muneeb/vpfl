@@ -53,7 +53,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Simulate returning to Home after those services were already used.
         if (played) {
           container.read(playbackServiceProvider);
           container.read(playbackHistoryRecorderProvider);

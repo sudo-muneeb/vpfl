@@ -61,7 +61,6 @@ void main() {
         await tester.sendKeyRepeatEvent(key);
         await tester.pump();
       }
-      // Read through the real backend before checking for unexpected effects.
       await playback.nativeTimePositionSeconds();
       await tester.pump();
     }

@@ -65,8 +65,6 @@ KeyEventResult dispatchPlayerShortcut(
   return KeyEventResult.ignored;
 }
 
-/// Whether [route] is a popup menu (as opposed to a dialog or other popup).
-///
 /// Material menus label their barrier with the localized menu dismissal text.
 bool isPopupMenuRoute(Route<dynamic> route, String menuDismissLabel) =>
     route is PopupRoute && route.barrierLabel == menuDismissLabel;
@@ -178,8 +176,6 @@ class _PlayerShortcutsState extends State<PlayerShortcuts> {
   );
 }
 
-/// Lets player shortcuts work while a popup menu is open.
-///
 /// Menus are routes above the player, so their focus subtree never reaches the
 /// player's key handler. Install this above the [Navigator], for example from
 /// [MaterialApp.builder]. A shortcut pressed with a menu open dismisses the menu

@@ -22,14 +22,7 @@ class LibraryRepository {
             (LibraryMediaItems m) => OrderingTerm.asc(m.displayName),
           ]))
           .watch()
-          .map(
-            (items) => items
-                .where(
-                  (item) =>
-                      MediaFormatPolicy.shouldAutomaticallyIndex(item.path),
-                )
-                .toList(growable: false),
-          );
+          .map(_filterIndexedMedia);
 
   Stream<List<LibraryMediaItem>> watchHomeMedia({int limit = 10}) =>
       (_database.select(_database.libraryMediaItems)
@@ -59,14 +52,13 @@ class LibraryRepository {
               (LibraryMediaItems m) => OrderingTerm.asc(m.displayName),
             ]))
           .watch()
-          .map(
-            (items) => items
-                .where(
-                  (item) =>
-                      MediaFormatPolicy.shouldAutomaticallyIndex(item.path),
-                )
-                .toList(growable: false),
-          );
+          .map(_filterIndexedMedia);
+
+  static List<LibraryMediaItem> _filterIndexedMedia(
+    List<LibraryMediaItem> items,
+  ) => items
+      .where((item) => MediaFormatPolicy.shouldAutomaticallyIndex(item.path))
+      .toList(growable: false);
 
   Future<List<LibraryMediaItem>> mediaForFolder(int folderId) =>
       (_database.select(

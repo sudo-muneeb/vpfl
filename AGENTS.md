@@ -29,11 +29,18 @@ expected behavior and relevant boundaries before editing, including repeated
 operations, invalid input, lifecycle, cancellation, and concurrency. Ask about
 ambiguous product choices when they materially change UX.
 
-Fix the root cause with the smallest coherent change. Preserve contracts;
-avoid unrelated refactors, speculative abstractions, duplicated state, broad
-exception swallowing, and silent fallbacks. Distinguish product defects from
-incorrect tests or missing infrastructure. If the cause remains unknown,
-report the evidence and unresolved question instead of applying a guess.
+Treat the working code and its tests as the primary examples. Fix the root
+cause; prefer deleting unnecessary code and reusing the owning module.
+Keep interfaces small and hide real complexity behind them. Avoid speculative
+guards, shallow wrappers, duplicated state, and silent fallbacks. Make the
+correct path easy to use. Keep a comment only when it carries a contract,
+constraint, directive, attribution, or rationale the code can't express.
+
+Prefer a type, existing test, or deterministic check over repeating an
+instruction when it can enforce the same rule. Protect correctness over
+style and verify changes with executable evidence. Distinguish product defects
+from incorrect tests or missing infrastructure; report unresolved evidence
+rather than guessing.
 
 ## Preserve test integrity
 

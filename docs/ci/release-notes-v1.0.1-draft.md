@@ -1,5 +1,8 @@
 # Draft: VPFL v1.0.1 first public release (unpublished)
 
+Historical prerelease draft. For current release instructions, use the
+[release checklist](release-checklist.md). The original draft follows.
+
 VPFL is a local video player for x86_64 Linux, built with Flutter and mpv.
 This release is planned to provide native DEB packages for Ubuntu 24.04 and
 Linux Mint 22.x, RPM packages for Fedora 44, and `vpfl-bin` packages for Arch

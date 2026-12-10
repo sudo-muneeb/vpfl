@@ -26,7 +26,7 @@ patches/media_kit_video/      maintained patch and refresh instructions
 tool/                        dependency refresh helper
 packaging/                   desktop metadata, native package scripts/templates
 flatpak/                     unverified sandbox package prototype
-ci/                          video fixture contract
+test/fixtures/               video fixture contract
 scripts/ci/                  fixture, display, pixel, and package harnesses
 test/                        unit/widget tests, Python CI tests, fixture sources
 integration_test/            tests requiring the real Linux/media/window stack

@@ -295,7 +295,6 @@ static void my_application_activate(GApplication* application) {
                     "se-resize", GDK_BOTTOM_RIGHT_CORNER, GTK_ALIGN_END,
                     GTK_ALIGN_END, 12, 12);
 
-  // Show the window when Flutter renders.
   // Requires the view to be realized so we can start rendering.
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);

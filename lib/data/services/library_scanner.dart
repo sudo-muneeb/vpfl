@@ -121,12 +121,10 @@ class LibraryScanner {
               changed.clear();
             }
           } on FileSystemException {
-            // A file may disappear or become inaccessible while scanning.
             incomplete = true;
           }
         }
       } on FileSystemException {
-        // A nested directory can be inaccessible; continue with other roots.
         incomplete = true;
       }
     }

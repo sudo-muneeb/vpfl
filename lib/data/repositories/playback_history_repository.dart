@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../model/app_database.dart';
 
-/// Persistence operations for successfully started local media sessions.
 class PlaybackHistoryRepository {
   static const Duration minimumResumePosition = Duration(seconds: 10);
   static const Duration completionTail = Duration(seconds: 15);

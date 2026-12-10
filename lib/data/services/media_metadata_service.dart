@@ -41,7 +41,6 @@ class VideoStreamMetadata {
   final double? frameRate;
 }
 
-/// A coherent snapshot of one media_kit player's public and native state.
 class MediaBackendSnapshot {
   const MediaBackendSnapshot({
     required this.tracks,

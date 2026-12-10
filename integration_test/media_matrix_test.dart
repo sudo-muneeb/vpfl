@@ -214,8 +214,6 @@ void main() {
         final id = entry['id'] as String;
         final file = File('${directory.path}/${byId[id]!['file']}');
         _stage('$id open begin');
-        // PlayerScreen opened the startup fixture through its directory queue.
-        // Later codec cases use isolated PlaybackService opens.
         if (id != first['id']) {
           await _native(
             '$id native open',

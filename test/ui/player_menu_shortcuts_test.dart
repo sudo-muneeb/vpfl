@@ -112,7 +112,6 @@ void main() {
     expect(find.text('First'), findsNothing);
     expect(harness.calls.playPause, 1);
     expect(harness.selected, isEmpty);
-    // The next press goes straight to the player and still toggles once.
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(harness.calls.playPause, 2);
     expect(find.text('First'), findsNothing);
@@ -234,7 +233,6 @@ void main() {
 
     expect(find.text('First'), findsNothing);
     expect(harness.calls.escape, 0);
-    // A fresh press after the menu is gone reaches the player once.
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     expect(harness.calls.escape, 1);
   });

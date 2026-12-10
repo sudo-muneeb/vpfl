@@ -27,7 +27,7 @@ class PlaybackService {
       _errorController.add(message);
     });
     _nativePlaylistSubscription = _player.stream.playlist.listen((playlist) {
-      if (_directoryQueue == null && !_playlistController.isClosed) {
+      if (_navigationQueue == null && !_playlistController.isClosed) {
         _playlistController.add(playlist);
       }
     });
@@ -67,7 +67,7 @@ class PlaybackService {
       StreamController<String>.broadcast(sync: true);
   final StreamController<int> _sourceOpenController =
       StreamController<int>.broadcast(sync: true);
-  Playlist? _directoryQueue;
+  Playlist? _navigationQueue;
   ({int generation, Future<void> done})? _directoryScan;
   final PlaybackOpenCoordinator _openCoordinator = PlaybackOpenCoordinator();
   late final VideoController _videoController = _createVideoController();
@@ -145,7 +145,7 @@ class PlaybackService {
   bool get canNext => _progression.canNext;
   bool get canPrevious => _progression.canPrevious;
 
-  Playlist get playlist => _directoryQueue ?? _player.state.playlist;
+  Playlist get playlist => _navigationQueue ?? _player.state.playlist;
 
   Tracks get tracks => _player.state.tracks;
 
@@ -188,7 +188,6 @@ class PlaybackService {
   Stream<VideoParams> get videoParamsStream => _player.stream.videoParams;
   Stream<AudioParams> get audioParamsStream => _player.stream.audioParams;
 
-  /// Native-only diagnostic, queried when the inspector is visible.
   Future<String?> hardwareDecoder() async {
     final platform = _player.platform;
     if (platform is! NativePlayer) return null;
@@ -443,13 +442,11 @@ class PlaybackService {
   Future<void> resetSubtitleDelay() =>
       _queueSubtitleOperation((_) => _writeSubtitleDelay(0));
 
-  /// Native readback for Linux integration checks and diagnostics.
   Future<int> nativeSubtitleDelayMilliseconds() async =>
       subtitleDelayMillisecondsFromNative(
         await _nativePlayer.getProperty('sub-delay'),
       );
 
-  /// Native subtitle cue visible at the current playback position.
   Future<String> nativeSubtitleText() => _nativePlayer.getProperty('sub-text');
 
   Future<double> nativeTimePositionSeconds() async =>
@@ -471,7 +468,7 @@ class PlaybackService {
   }
 
   void _setQueue(Playlist queue, {bool preparingDirectory = false}) {
-    _directoryQueue = queue;
+    _navigationQueue = queue;
     _progression.reset(
       queue.medias.length,
       queue.index,
@@ -522,9 +519,9 @@ class PlaybackService {
       ? Future<void>.error(StateError('Player is closed'))
       : _openCoordinator.run(operation);
 
-  void _clearDirectoryQueue() {
-    if (_directoryQueue == null) return;
-    _directoryQueue = null;
+  void _clearNavigationQueue() {
+    if (_navigationQueue == null) return;
+    _navigationQueue = null;
     _sourceReady = false;
     _progression.clear();
     _shuffleController.add(false);
@@ -623,7 +620,6 @@ class PlaybackService {
           .toLowerCase()
           .compareTo(path.basename(b).toLowerCase()),
     );
-    // Publish the expanded navigation queue without reopening the active media.
     _setQueue(
       Playlist([
         for (final file in siblings)
@@ -699,20 +695,19 @@ class PlaybackService {
     _sourceReady = false;
     return _enqueueOpen(() async {
       if (_closed || request != _requestGeneration) return;
-      final queue = _directoryQueue;
+      final queue = _navigationQueue;
       if (queue == null) return;
       final index = select();
       if (index == null) return;
       final media = queue.medias[index];
-      _directoryQueue = Playlist(queue.medias, index: index);
-      _playlistController.add(_directoryQueue!);
+      _navigationQueue = Playlist(queue.medias, index: index);
+      _playlistController.add(_navigationQueue!);
       _sourceOpenController.add(request);
       await _openPlayer(media, media.uri, request);
       if (!_closed && request == _requestGeneration) _sourceReady = true;
     });
   }
 
-  /// Sets volume, clamped to media_kit's 0–100 range.
   Future<void> setVolume(double value) =>
       _player.setVolume(value.clamp(0, 100));
 
@@ -727,7 +722,6 @@ class PlaybackService {
         ]);
       });
 
-  /// Toggles between muted and full volume.
   Future<void> toggleMute() => NativePlayer.lock.synchronized(
     // Resolve each toggle against mpv's current volume, not the delayed stream
     // snapshot. Share media_kit's command lock with absolute volume changes.
@@ -749,13 +743,13 @@ class PlaybackService {
   Future<void> setShuffle(bool value) async {
     _progression.setShuffle(value);
     _shuffleController.add(_progression.shuffle);
-    if (_directoryQueue case final queue?) _playlistController.add(queue);
+    if (_navigationQueue case final queue?) _playlistController.add(queue);
   }
 
   Future<void> setPlaylistMode(PlaylistMode mode) async {
     _progression.repeat = mode;
     _playlistModeController.add(mode);
-    if (_directoryQueue case final queue?) _playlistController.add(queue);
+    if (_navigationQueue case final queue?) _playlistController.add(queue);
   }
 
   Future<Uint8List?> screenshot({bool includeSubtitles = true}) =>
@@ -789,7 +783,6 @@ class PlaybackService {
     return platform.getProperty('sid');
   }
 
-  /// Effective mpv subtitle selection, queried only for diagnostics.
   Future<String> effectiveSubtitleId() => _nativeSubtitleId();
 
   Future<int> nativeSubtitleTrackCount() async =>
@@ -981,7 +974,7 @@ class PlaybackService {
     _holdProgressForNewSource();
     ++_requestGeneration;
     _sourceReady = false;
-    _clearDirectoryQueue();
+    _clearNavigationQueue();
     LifecycleTrace.event('player.stop.begin', session: sessionId);
     final request = _requestGeneration;
     await _openCoordinator.cancelPending();
