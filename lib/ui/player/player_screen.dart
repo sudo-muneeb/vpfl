@@ -81,6 +81,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Timer? _errorProbe;
   String? _playingUri;
   int _errorGeneration = 0;
+  bool _stoppingFailedMedia = false;
   int _playGeneration = 0;
   int _openGeneration = 0;
   int _countedGeneration = 0;
@@ -177,11 +178,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   void _resetMediaError() {
     _errorProbe?.cancel();
     ++_errorGeneration;
+    _stoppingFailedMedia = false;
     _mediaError = null;
   }
 
   void _handlePlayerError(String _) {
-    if (!mounted || _playingUri == null || _mediaError != null) return;
+    if (!mounted ||
+        _playingUri == null ||
+        _mediaError != null ||
+        _stoppingFailedMedia) {
+      return;
+    }
     // media_kit forwards mpv decoder log messages as errors, including
     // recoverable hardware-decoder failures. Wait for actual video or playback
     // progress before deciding that the source cannot be opened.
@@ -192,28 +199,29 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       if (_playback.hasVideoOutput || _playback.position > Duration.zero) {
         return;
       }
-      _showMediaError('VPFL could not open this file.');
+      unawaited(_showMediaError('VPFL could not open this file.'));
     });
   }
 
-  void _showMediaError(String message) {
-    if (!mounted) return;
+  Future<void> _showMediaError(String message) async {
+    if (!mounted || _stoppingFailedMedia) return;
+    final generation = _errorGeneration;
+    _stoppingFailedMedia = true;
     _errorProbe?.cancel();
     LifecycleTrace.event(
       'media.open.failed',
       session: _playback.sessionId,
       detail: 'reason=player-screen message=${Uri.encodeComponent(message)}',
     );
-    setState(() => _mediaError = message);
-    unawaited(_stopFailedMedia());
-  }
-
-  Future<void> _stopFailedMedia() async {
+    // Publish the error only after the failed source has stopped.
     try {
       await _playback.stopFailedMedia();
     } on Object catch (error, stackTrace) {
       stderr.writeln('VPFL could not stop failed media: $error\n$stackTrace');
     }
+    if (!mounted || generation != _errorGeneration) return;
+    _stoppingFailedMedia = false;
+    setState(() => _mediaError = message);
   }
 
   Future<void> _navigate(Future<void> Function() action) async {
@@ -223,7 +231,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       stderr.writeln(
         'VPFL could not open the selected video: $error\n$stackTrace',
       );
-      _showMediaError('Could not open this media file: $error');
+      await _showMediaError('Could not open this media file: $error');
     }
   }
 
@@ -591,7 +599,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     } on Object catch (error, stackTrace) {
       stderr.writeln('VPFL could not open $uri: $error\n$stackTrace');
       if (mounted && openGeneration == _openGeneration) {
-        _showMediaError(
+        await _showMediaError(
           error is UnsupportedMediaException
               ? 'VPFL could not open this file.'
               : 'Could not open this media file: $error',
