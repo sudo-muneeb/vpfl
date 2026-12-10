@@ -27,7 +27,7 @@ class PlaybackService {
       _errorController.add(message);
     });
     _nativePlaylistSubscription = _player.stream.playlist.listen((playlist) {
-      if (_directoryQueue == null && !_playlistController.isClosed) {
+      if (_navigationQueue == null && !_playlistController.isClosed) {
         _playlistController.add(playlist);
       }
     });
@@ -67,7 +67,7 @@ class PlaybackService {
       StreamController<String>.broadcast(sync: true);
   final StreamController<int> _sourceOpenController =
       StreamController<int>.broadcast(sync: true);
-  Playlist? _directoryQueue;
+  Playlist? _navigationQueue;
   ({int generation, Future<void> done})? _directoryScan;
   final PlaybackOpenCoordinator _openCoordinator = PlaybackOpenCoordinator();
   late final VideoController _videoController = _createVideoController();
@@ -145,7 +145,7 @@ class PlaybackService {
   bool get canNext => _progression.canNext;
   bool get canPrevious => _progression.canPrevious;
 
-  Playlist get playlist => _directoryQueue ?? _player.state.playlist;
+  Playlist get playlist => _navigationQueue ?? _player.state.playlist;
 
   Tracks get tracks => _player.state.tracks;
 
@@ -468,7 +468,7 @@ class PlaybackService {
   }
 
   void _setQueue(Playlist queue, {bool preparingDirectory = false}) {
-    _directoryQueue = queue;
+    _navigationQueue = queue;
     _progression.reset(
       queue.medias.length,
       queue.index,
@@ -519,9 +519,9 @@ class PlaybackService {
       ? Future<void>.error(StateError('Player is closed'))
       : _openCoordinator.run(operation);
 
-  void _clearDirectoryQueue() {
-    if (_directoryQueue == null) return;
-    _directoryQueue = null;
+  void _clearNavigationQueue() {
+    if (_navigationQueue == null) return;
+    _navigationQueue = null;
     _sourceReady = false;
     _progression.clear();
     _shuffleController.add(false);
@@ -695,13 +695,13 @@ class PlaybackService {
     _sourceReady = false;
     return _enqueueOpen(() async {
       if (_closed || request != _requestGeneration) return;
-      final queue = _directoryQueue;
+      final queue = _navigationQueue;
       if (queue == null) return;
       final index = select();
       if (index == null) return;
       final media = queue.medias[index];
-      _directoryQueue = Playlist(queue.medias, index: index);
-      _playlistController.add(_directoryQueue!);
+      _navigationQueue = Playlist(queue.medias, index: index);
+      _playlistController.add(_navigationQueue!);
       _sourceOpenController.add(request);
       await _openPlayer(media, media.uri, request);
       if (!_closed && request == _requestGeneration) _sourceReady = true;
@@ -743,13 +743,13 @@ class PlaybackService {
   Future<void> setShuffle(bool value) async {
     _progression.setShuffle(value);
     _shuffleController.add(_progression.shuffle);
-    if (_directoryQueue case final queue?) _playlistController.add(queue);
+    if (_navigationQueue case final queue?) _playlistController.add(queue);
   }
 
   Future<void> setPlaylistMode(PlaylistMode mode) async {
     _progression.repeat = mode;
     _playlistModeController.add(mode);
-    if (_directoryQueue case final queue?) _playlistController.add(queue);
+    if (_navigationQueue case final queue?) _playlistController.add(queue);
   }
 
   Future<Uint8List?> screenshot({bool includeSubtitles = true}) =>
@@ -974,7 +974,7 @@ class PlaybackService {
     _holdProgressForNewSource();
     ++_requestGeneration;
     _sourceReady = false;
-    _clearDirectoryQueue();
+    _clearNavigationQueue();
     LifecycleTrace.event('player.stop.begin', session: sessionId);
     final request = _requestGeneration;
     await _openCoordinator.cancelPending();
