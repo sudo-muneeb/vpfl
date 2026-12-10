@@ -67,6 +67,7 @@ void main() {
       }
       expect(find.text('VPFL could not open this file.'), findsOneWidget);
       expect(playback.isPlaying, isFalse);
+      await _waitForDirectoryQueue(tester, playback);
       expect(playback.playlist.medias, hasLength(3));
       expect(playback.playlist.index, 1);
       expect(
@@ -86,6 +87,7 @@ void main() {
       expect(playback.playlist.index, 0);
 
       await playback.openWithDirectory(corruptUri);
+      await _waitForDirectoryQueue(tester, playback);
       for (
         var i = 0;
         i < 100 &&
@@ -122,4 +124,13 @@ void main() {
       await directory.delete(recursive: true);
     }
   }, skip: source.isEmpty);
+}
+
+Future<void> _waitForDirectoryQueue(
+  WidgetTester tester,
+  PlaybackService playback,
+) async {
+  for (var i = 0; i < 100 && playback.playlist.medias.length < 3; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }

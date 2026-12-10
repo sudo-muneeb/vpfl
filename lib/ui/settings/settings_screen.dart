@@ -344,7 +344,7 @@ class _AboutSectionState extends State<_AboutSection> {
           Row(
             children: [
               Image.asset(
-                'vpfl-logo.png',
+                'assets/icons/vpfl-logo-256.png',
                 width: 52,
                 height: 52,
                 semanticLabel: 'VPFL logo',

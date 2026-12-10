@@ -60,7 +60,7 @@ class AppTopBar extends StatelessWidget {
                     child: Row(
                       children: [
                         Image.asset(
-                          'vpfl-logo.png',
+                          'assets/icons/vpfl-logo-256.png',
                           width: 33,
                           height: 33,
                           semanticLabel: 'VPFL logo',

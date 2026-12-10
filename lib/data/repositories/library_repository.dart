@@ -31,6 +31,27 @@ class LibraryRepository {
                 .toList(growable: false),
           );
 
+  Stream<List<LibraryMediaItem>> watchHomeMedia({int limit = 10}) =>
+      (_database.select(_database.libraryMediaItems)
+            ..where((m) {
+              final name = m.path.lower();
+              // Filter legacy rows before limiting the result sent to Home.
+              final formats = MediaFormatPolicy.supportedForAutomaticLibraryScan
+                  .map(
+                    (extension) =>
+                        name.like('%.$extension') &
+                        name.like('%/.$extension').not() &
+                        name.equals('.$extension').not(),
+                  )
+                  .reduce((left, right) => left | right);
+              return formats & name.like('%.d.mts').not();
+            })
+            ..orderBy([
+              (LibraryMediaItems m) => OrderingTerm.asc(m.displayName),
+            ])
+            ..limit(limit))
+          .watch();
+
   Stream<List<LibraryMediaItem>> watchFolderMedia(int folderId) =>
       (_database.select(_database.libraryMediaItems)
             ..where((LibraryMediaItems m) => m.folderId.equals(folderId))

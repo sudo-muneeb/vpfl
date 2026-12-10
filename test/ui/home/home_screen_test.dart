@@ -28,7 +28,7 @@ void main() {
       ProviderScope(
         overrides: [
           recentPlaybackProvider.overrideWith((ref) => Stream.value(const [])),
-          libraryMediaProvider.overrideWith((ref) => Stream.value(media)),
+          homeLibraryMediaProvider.overrideWith((ref) => Stream.value(media)),
         ],
         child: MaterialApp(
           theme: VpflTheme.light,
@@ -79,7 +79,7 @@ void main() {
       ProviderScope(
         overrides: [
           recentPlaybackProvider.overrideWith((ref) => Stream.value(entries)),
-          libraryMediaProvider.overrideWith(
+          homeLibraryMediaProvider.overrideWith(
             (ref) => Stream.value(const <LibraryMediaItem>[]),
           ),
         ],
@@ -128,7 +128,7 @@ void main() {
       ProviderScope(
         overrides: [
           recentPlaybackProvider.overrideWith((ref) => Stream.value(entries)),
-          libraryMediaProvider.overrideWith(
+          homeLibraryMediaProvider.overrideWith(
             (ref) => Stream.value(const <LibraryMediaItem>[]),
           ),
         ],

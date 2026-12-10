@@ -26,11 +26,11 @@ class QueueProgression {
     _historyPosition = 0;
   }
 
-  void reset(int count, int selected) {
+  void reset(int count, int selected, {bool keepShuffleForSingle = false}) {
     assert(count > 0 && selected >= 0 && selected < count);
     length = count;
     index = selected;
-    if (count < 2) shuffle = false;
+    if (count < 2 && !keepShuffleForSingle) shuffle = false;
     _seenInCycle
       ..clear()
       ..add(selected);

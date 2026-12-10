@@ -54,6 +54,7 @@ void main() {
     Widget wrap(Widget child) => ProviderScope(
       overrides: [
         recentPlaybackProvider.overrideWith((ref) => Stream.value(recent)),
+        homeLibraryMediaProvider.overrideWith((ref) => Stream.value(media)),
         libraryMediaProvider.overrideWith((ref) => Stream.value(media)),
         folderMediaProvider(1).overrideWith((ref) => Stream.value(media)),
       ],

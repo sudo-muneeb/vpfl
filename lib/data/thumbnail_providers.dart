@@ -14,7 +14,7 @@ final Provider<ThumbnailService> thumbnailServiceProvider =
 
 /// Artwork for one media file, or null when no valid thumbnail exists.
 /// Rebuilds when VPFL stores a new frame for that same file.
-final thumbnailProvider = FutureProvider.family<File?, String>((
+final thumbnailProvider = FutureProvider.autoDispose.family<File?, String>((
   Ref ref,
   String path,
 ) {
