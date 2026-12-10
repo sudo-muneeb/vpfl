@@ -53,7 +53,6 @@ for ((i=1; i<=cycles; i++)); do
   fi
   if [[ "$state" == paused ]]; then xdotool key --window "$window" space; fi
   if [[ "$state" == seeking ]]; then xdotool key --window "$window" Right; fi
-  # Alternate the Flutter button and WM_DELETE_WINDOW paths.
   if [[ ${VPFL_CLOSE_METHOD:-} == custom || ( ${VPFL_CLOSE_METHOD:-} != wm && $((i%2)) -eq 0 ) ]]; then
     width=$(xdotool getwindowgeometry --shell "$window" | sed -n 's/^WIDTH=//p')
     xdotool mousemove --window "$window" "$((width-32))" 32 click 1

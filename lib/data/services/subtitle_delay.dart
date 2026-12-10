@@ -1,4 +1,3 @@
-/// Converts mpv's signed delay in seconds to VPFL's integer milliseconds.
 int subtitleDelayMillisecondsFromNative(String seconds) {
   final value = double.tryParse(seconds);
   if (value == null || !value.isFinite) {

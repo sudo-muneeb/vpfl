@@ -343,7 +343,6 @@ void main() {
       final focusBefore = FocusManager.instance.primaryFocus;
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      // The first key reveals the controls and does not move focus into them.
       expect(tester.widget<AnimatedOpacity>(bottom).opacity, 1);
       expect(FocusManager.instance.primaryFocus, focusBefore);
       expect(
@@ -383,7 +382,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Floating hint'), findsOneWidget);
 
-      // Near the controls the overlay waits three seconds before hiding.
       await tester.pump(const Duration(seconds: 3));
       expect(find.text('Floating hint'), findsNothing);
     });

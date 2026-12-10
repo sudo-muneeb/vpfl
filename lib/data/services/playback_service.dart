@@ -188,7 +188,6 @@ class PlaybackService {
   Stream<VideoParams> get videoParamsStream => _player.stream.videoParams;
   Stream<AudioParams> get audioParamsStream => _player.stream.audioParams;
 
-  /// Native-only diagnostic, queried when the inspector is visible.
   Future<String?> hardwareDecoder() async {
     final platform = _player.platform;
     if (platform is! NativePlayer) return null;
@@ -443,13 +442,11 @@ class PlaybackService {
   Future<void> resetSubtitleDelay() =>
       _queueSubtitleOperation((_) => _writeSubtitleDelay(0));
 
-  /// Native readback for Linux integration checks and diagnostics.
   Future<int> nativeSubtitleDelayMilliseconds() async =>
       subtitleDelayMillisecondsFromNative(
         await _nativePlayer.getProperty('sub-delay'),
       );
 
-  /// Native subtitle cue visible at the current playback position.
   Future<String> nativeSubtitleText() => _nativePlayer.getProperty('sub-text');
 
   Future<double> nativeTimePositionSeconds() async =>
@@ -623,7 +620,6 @@ class PlaybackService {
           .toLowerCase()
           .compareTo(path.basename(b).toLowerCase()),
     );
-    // Publish the expanded navigation queue without reopening the active media.
     _setQueue(
       Playlist([
         for (final file in siblings)
@@ -712,7 +708,6 @@ class PlaybackService {
     });
   }
 
-  /// Sets volume, clamped to media_kit's 0–100 range.
   Future<void> setVolume(double value) =>
       _player.setVolume(value.clamp(0, 100));
 
@@ -727,7 +722,6 @@ class PlaybackService {
         ]);
       });
 
-  /// Toggles between muted and full volume.
   Future<void> toggleMute() => NativePlayer.lock.synchronized(
     // Resolve each toggle against mpv's current volume, not the delayed stream
     // snapshot. Share media_kit's command lock with absolute volume changes.
@@ -789,7 +783,6 @@ class PlaybackService {
     return platform.getProperty('sid');
   }
 
-  /// Effective mpv subtitle selection, queried only for diagnostics.
   Future<String> effectiveSubtitleId() => _nativeSubtitleId();
 
   Future<int> nativeSubtitleTrackCount() async =>
