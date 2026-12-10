@@ -2,7 +2,8 @@
 
 [![OpenRepos](https://img.shields.io/endpoint?url=https://openrepos.org/status/vpfl.openrepos.org.json&style=flat-square)](https://vpfl.openrepos.org/)
 
-VPFL (Video Player in Flutter for Linux) is a free, open source video player for Linux that brings together smooth playback, powerful subtitle support, and a personal video library in a clean, modern desktop experience.
+VPFL is an open-source video player for Linux with native mpv playback,
+subtitle controls, and a local video library.
 
 ## Screenshots
 
@@ -96,9 +97,7 @@ flutter run -d linux
 ## Using VPFL
 
 Choose **Open file** to play a local video, or **Add Folder** to index a folder
-for browsing. Recent videos retain playback progress; history and resume can
-be controlled independently in Settings. The player provides subtitle selection
-and external loading, repeat/shuffle, video fit, screenshots, and an inspector.
+for browsing. Control history and resume independently in Settings.
 
 Launch an installed application from a terminal:
 
@@ -119,7 +118,7 @@ vpfl "/path/to/video.mkv"
 | Ctrl+O | Open a file |
 | Escape | Exit fullscreen or dismiss an overlay |
 
-### Why VPFL??
+### Feature comparison
 
 | Feature | VPFL | VLC | mpv | Haruna | Celluloid |
 |---|:---:|:---:|:---:|:---:|:---:|

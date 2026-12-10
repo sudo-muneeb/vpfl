@@ -1,220 +1,70 @@
 # VPFL performance rules
 
-## Non-negotiable rules
+Use profile or release builds for measurements. Compare the same build mode,
+media, display session, hardware and driver; debug timing is not production
+timing. For native checks, start with the [testing guide](06-testing.md).
 
-```text
-THE UI MUST NOT WAIT FOR A FULL FILESYSTEM SCAN.
+## Startup and indexing
 
-THE UI MUST NOT READ VIDEO FILES DURING build().
+Initialize Flutter and the required native pieces, open SQLite/settings, and
+show the cached Home view before refreshing saved folders. Never wait for a
+full filesystem scan to display the window.
 
-THE ACTIVE PLAYER MUST NOT BE SEEKED FOR LIBRARY PREVIEWS.
+Scan asynchronously in batches. Compare file identity first, skip unchanged
+files, and remove only records a complete walk proves are missing. Do not read
+video files from `build()` or send a UI update for every file. The scanner does
+not extract stream metadata; if that changes, inspect only new/changed files
+and measure the impact on playback.
 
-PLAYER STATE MUST BE EVENT-DRIVEN.
+Keep new background work bounded. AppShell already deduplicates scans by
+folder; Details serializes and cancels inspections. Don't add a speculative
+worker pool, cache, or in-flight map. See [architecture](02-architecture.md)
+for the current ownership.
 
-POSITION UPDATES MUST NOT REBUILD THE WHOLE APP.
-```
+## Artwork and library rendering
 
-## Startup
+Use a valid cached image or a placeholder. A successful playback session can
+capture a PNG for later use; no background decoder or seeking the foreground
+player for artwork. Decode cached images near the requested size with
+`cacheWidth` and `cacheHeight`.
 
-Preferred sequence:
+Use lazy lists, grids or slivers and bounded queries. Don't build the full
+library at once.
 
-```text
-process starts
-  ↓
-initialize required Flutter/native pieces
-  ↓
-open SQLite/settings
-  ↓
-render cached home data
-  ↓
-start folder refresh after UI is usable
-```
+## Playback updates and fullscreen
 
-Do not rescan every saved folder before displaying the window.
+Use media_kit streams for playback state, position, duration, buffering, track
+changes, volume, speed, errors and completion. Avoid polling for state that
+already arrives as events. Use granular subscriptions such as Riverpod
+`select` so position, buffering, and control visibility updates don't rebuild
+the library, settings, theme or navigation shell.
 
-## Library indexing
+While playing, keep the overlay light. Hide inactive controls, pause
+nonessential animation, and avoid large full-window blur or opacity effects
+unless measured. When idle, avoid background scans, diagnostic polling,
+loading loops, and repeating timers or animations.
 
-Use SQLite for rendering the library.
+Report Flutter UI/raster work, native video presentation, and the decoder
+separately. A GPU presentation path or a request for hardware decoding
+does not prove which decoder actually runs. Record the observed renderer and
+decoder names if the backend exposes them.
 
-Folder scanning should:
+## Memory and lifecycle
 
-1. enumerate candidate files
-2. compare lightweight identity
-3. skip unchanged files
-4. if stream metadata extraction is added, read it only for new/changed items
-5. batch database writes
-6. remove missing records carefully
-7. notify UI after useful batches rather than every file
+Separate Dart heap, Flutter image cache, process RSS, native playback buffers,
+GPU memory, file descriptors, and thread counts where possible. Repeated opens
+and closes should settle after warmup instead of continuing to grow.
 
-## Bounded work
-
-The scanner does not extract stream metadata. Details inspection is on demand
-and serialized; do not add a speculative worker pool. Bound new background
-work and measure scan/playback interaction before increasing concurrency.
-
-## Thumbnails
-
-No separate background video thumbnail engine in V1.
-
-Policy:
-
-```text
-no cached image
-→ placeholder
-
-video begins successfully
-→ optional media_kit screenshot
-→ store PNG in VPFL cache
-→ reuse later
-```
-
-Never seek the current playback session for a card preview.
-
-### Image decoding
-
-If a cached image is much larger than its display size, decode it near the required resolution with `cacheWidth` and `cacheHeight`.
-
-Do not decode a giant image merely to display a small card.
-
-## Lazy UI
-
-Use:
-
-```text
-ListView.builder
-GridView.builder
-slivers where useful
-bounded queries where supported
-```
-
-Avoid building the full library at once.
-
-## Riverpod rebuild scope
-
-High-frequency state:
-
-```text
-position
-buffer amount
-temporary mouse/control visibility
-```
-
-must be isolated from low-frequency state:
-
-```text
-library
-settings
-saved folders
-theme
-navigation
-```
-
-Use `select`, separate providers, or equivalent granular subscriptions.
-
-## Playback events
-
-Prefer `media_kit` streams for:
-
-* playing
-* position
-* duration
-* buffering
-* tracks
-* volume
-* rate
-* errors
-* completion
-
-Do not create polling timers for data already available as events.
-
-## Async deduplication
-
-Do not launch duplicate work for the same resource.
-
-Choose deduplication at the owning boundary. AppShell already guards scans by
-folder ID; Details serializes/cancels inspections rather than caching metadata.
-Do not add a second cache or an in-flight map without a demonstrated duplicate
-operation. Current ownership is documented in [architecture](02-architecture.md).
-
-## Idle behavior
-
-When VPFL is idle:
-
-* no permanent filesystem scanning
-* no unnecessary timers
-* no continuously running animations
-* no repeated diagnostics polling
-* no hidden loading loops
-
-Target idle CPU should be near zero after initialization settles.
-
-## Fullscreen player
-
-While video plays:
-
-* keep overlay tree lightweight
-* hide controls when inactive
-* pause nonessential animation
-* do not rebuild library pages
-* avoid large full-window blur or opacity effects unless measured
-
-## GPU and decode layers
-
-Treat these as separate:
-
-```text
-Flutter renders UI
-
-media_kit_video presents video frames
-
-native backend selects available decode path
-```
-
-Requested hardware decoding is not proof that hardware decoding is actually active.
-
-Diagnostics should report the observed decoder/render state where the backend exposes it.
-
-## Memory
-
-Measure separately where possible:
-
-* Dart heap
-* Flutter image cache
-* process RSS
-* native playback buffers
-* GPU memory
-* open file descriptors
-* threads
-
-Repeated open/close cycles must settle rather than grow forever.
-
-## Allocator changes
-
-Do not adopt a different native allocator by default.
-
-Only evaluate an allocator such as mimalloc if profiling demonstrates a native allocation or fragmentation problem.
-
-Require before/after release measurements.
+Don't change the allocator by default. Evaluate alternatives only if native
+profiling shows an allocation or fragmentation problem, and use comparable
+before/after release measurements.
 
 ## Performance test matrix
 
-At minimum:
-
-```text
-idle home
-large library scrolling
-folder scan
-1080p playback
-4K playback when available
-maximized window
-fullscreen
-repeated seek
-rapid media switching
-scan while playing
-100 open/close cycles
-X11
-Wayland when available
-```
+Exercise idle Home, large-library scrolling, folder scan, 1080p playback and
+4K when available, maximized and fullscreen windows, repeated seeks, rapid
+source replacement, scanning while playing, and 100 open/close cycles.
+Include X11 and Wayland where supported.
 
 ## Initial engineering targets
 
@@ -232,15 +82,7 @@ These are targets, not achieved claims.
 | Indexed library | 10,000 items without blocked UI |
 | Repeated use | no continuing resource growth after warmup |
 
-Benchmark against the same media in a mature native player when useful.
-
-The current [pull-request CI](ci/README.md) uses short functional fixtures
-and does not measure these performance targets. Startup, RSS, CPU,
-large-library, and resource-growth results require release/profile
-measurements on a named machine. A green media lane is not a performance pass.
-
-## Build mode
-
-Do not judge production performance from debug mode.
-
-Use profile/release builds for performance work.
+Benchmark against the same media in a mature native player when useful. The
+[current PR CI](ci/README.md) runs short functional fixtures, not these
+performance measurements. Record startup, RSS, CPU, large-library, and
+resource growth in comparable release/profile runs on a named machine.
